@@ -1,0 +1,73 @@
+{
+  "name": "parametric-dieline-maker",
+  "minify": false,
+  "comments": false,
+  "format": "es",
+  "htmlOutput": false,
+  "singleFileOutput": false,
+  "singleOutputName": "script.js",
+  "globalStyleFile": "style.css",
+  "namespace": "Client",
+  "endpoint": {
+    "head": "",
+    "prod": ""
+  },
+  "paths": {
+    "tempDir": ".vite-temp",
+    "sourceRoot": "src-client",
+    "outputRoot": "dist",
+    "manifestFile": ".build-manifest.json",
+    "includeFile": "include.js",
+    "typescriptRoot": "src",
+    "typescriptTarget": "ES2020"
+  },
+  "tests": {
+    "enabled": true,
+    "claspRoots": [
+      "dist"
+    ],
+    "patterns": [
+      "**/__test__/**",
+      "**/GasTapLibrary.js",
+      "**/Test.js"
+    ]
+  },
+  "docs": {
+    "outDir": "docs",
+    "tempDir": ".docs-temp",
+    "debugDir": ".docs-debug",
+    "jsDocEnabled": false,
+    "template": {
+      "generated": true,
+      "author": false,
+      "includeDate": true,
+      "blockComment": ""
+    },
+    "includePattern": ".+\\.js$",
+    "excludePattern": "(node_modules|\\.html$|\\.build-manifest|mockup-data|globals|Test\\.js$|\\.diff\\.js$|client-modules\\.js$)",
+    "entries": [
+      {
+        "src": "dist",
+        "description": "Server-side entry points",
+        "moduleName": "Server",
+        "includes": [
+          "Code.js"
+        ]
+      }
+    ]
+  },
+  "libraries": {
+    "sourceMatch": [],
+    "dist": "library",
+    "vendors": {
+      "dieline": {
+        "source": "local",
+        "entry": "src/pack-generator-v1/index.ts",
+        "global": "PackGenerator",
+        "bundle": true,
+        "minify": true
+      }
+    }
+  },
+  "files": []
+}

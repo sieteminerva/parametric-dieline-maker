@@ -1,0 +1,82 @@
+/* Starter layout — the framework tokens come from ./theme.css. */
+html {
+  /* Same page surface as body, so a tall page never exposes a white strip below it. */
+  background: var(--app-page-background);
+}
+
+body {
+  box-sizing: border-box;
+  /* `height: 100vh` froze the surface at one screen: content taller than the viewport
+     overflowed body and the area below it painted the browser's default white. */
+  min-height: 100vh;
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  background: var(--app-page-background);
+  color: var(--app-text-color);
+}
+
+#app {
+  display: grid;
+  box-sizing: border-box;
+}
+
+main.page {
+  box-sizing: border-box;
+  padding: 2rem 0.5rem;
+  display: flex; /* Ganti dari grid ke flex */
+  width: 100%;
+  min-height: 100vh;
+  gap: 1rem; /* Opsional */
+  & #preview.tab {
+    flex: 1;
+    min-width: 0;
+    & > .body {
+      min-height: unset;
+    }
+
+    & .dieline-preview {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      & > img {
+        padding: 5px;
+        max-width: 100%;
+        max-height: 70vh;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+      }
+    }
+
+    & .dieline-json {
+      margin: 0;
+      padding: 1rem;
+      overflow: auto;
+      max-height: 70vh;
+      font:
+        0.8rem/1.5 ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
+      color: var(--app-text-color);
+    }
+
+    & .dieline-error {
+      margin: 0;
+      padding: 1rem;
+      color: var(--app-status-error);
+    }
+  }
+  #form-parametric-dieline {
+    width: 250px;
+    padding: 0.5em;
+    box-sizing: border-box;
+  }
+}

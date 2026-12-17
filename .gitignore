@@ -1,0 +1,51 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+.docs-debug
+.docs-temp
+draft
+node_modules
+dist
+src-server
+.vite-temp
+.ts-build-manifest.json
+.library-manifest.json
+dist-ssr
+TODO
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# session scratch
+.temp/
+.archieves/
+# generated module client globals (built by `npm run build:module` from aio.config.json → client.json)
+src-modules/**/ClientConfig.js
+
+# Not published: server source and private workspace.
+src/
+.env
+.env.*
+.guidance/
+.archieves/
+.temp/
+.clasp.json
+.claspignore
+.clinerules.md
+AGENTS.md
