@@ -110,4 +110,9 @@ main.page {
     z-index: 2;
     visibility: visible;
   }
+
+  &:is(.form:not(i.form), form.form:not(i.form)) button.submit {
+    align-self: center;
+    margin-top: 1em;
+  }
 }

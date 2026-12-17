@@ -24,6 +24,7 @@
     "dev": "vite",
     "build": "vite build --mode gas:ts:multi",
     "build:client": "vite build",
+    "publish:client": "node .tools/scripts/publish.mjs",
     "build:gas": "vite build --mode gas:ts:multi",
     "build:gas:multi": "vite build --mode gas:multi",
     "build:gas:single": "vite build --mode gas:single",

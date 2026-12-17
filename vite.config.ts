@@ -15,9 +15,9 @@ import { clientModulesPlugin } from "./.tools/vite-client-modules.ts";
  *
  * @returns {Array<{ find: RegExp; replacement: string }>} Vite alias entries.
  */
-function cdnModules(): Array<{ find: RegExp; replacement: string }> {
+function cdnModules(): Array<{ find: RegExp; replacement: string; }> {
   const config = JSON.parse(readFileSync(resolve(process.cwd(), "build.config.json"), "utf8"));
-  const aliases: Array<{ find: RegExp; replacement: string }> = [];
+  const aliases: Array<{ find: RegExp; replacement: string; }> = [];
 
   for (const key in config.cdn || {}) {
     const entry = config.cdn[key];
