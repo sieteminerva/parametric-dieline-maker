@@ -80,3 +80,34 @@ main.page {
     box-sizing: border-box;
   }
 }
+
+/* Temporary override until @aio-ui/form ships the fixed loading chrome.
+   The published 0.3.4 package positions `::after` against the viewport (no relative
+   form, no translate) and hides the form with `visibility: hidden`. Scoping under
+   `#app` outranks the lazy-injected Form.css regardless of injection order. */
+#app form.loading {
+  position: relative;
+  visibility: visible;
+
+  &::before {
+    content: "";
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    z-index: 1;
+    background: color-mix(in oklab, var(--app-surface-strong) 55%, transparent);
+    visibility: visible;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    visibility: visible;
+  }
+}
