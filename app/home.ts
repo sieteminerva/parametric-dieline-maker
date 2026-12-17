@@ -39,7 +39,7 @@ const catalogue = packs as iPack[];
 const DEFAULTS: Record<string, string> = {
   width: "width",
   height: "height",
-  length: "depth",
+  depth: "depth",
   thickness: "thickness",
   radius: "radius",
 };
@@ -105,7 +105,7 @@ export class HomeController {
       type: modelKey ? valueOf(data, modelKey) : undefined,
       width: valueOf(data, "width"),
       height: valueOf(data, "height"),
-      depth: valueOf(data, "length"),
+      depth: valueOf(data, "depth"),
       thickness: valueOf(data, "thickness"),
       corner: valueOf(data, "radius"),
       flapModel: valueOf(data, "flap"),
@@ -116,7 +116,7 @@ export class HomeController {
       const envelope = (await this.#http.get(query)) as iEnvelope;
       const result = envelope.data;
       const panels = this.#panels(preview);
-      this.#paintDieline(panels[0], result.image);
+      this.#paintDieline(panels[0], query, result.image);
       this.#paintJson(panels[1], {
         model: result.model,
         category: result.category,
@@ -142,18 +142,39 @@ export class HomeController {
    * Paint it as an `<img>`: sizing and object-fit stay pure CSS, and the markup is never
    * parsed into the page. A raw `<svg>` string is wrapped into the same data URI shape.
    */
-  #paintDieline(panel: HTMLElement | undefined, image: string): void {
+  #paintDieline(panel: HTMLElement | undefined, query: Record<string, any>, image: string): void {
+    function composeFilename(query: Record<string, any>) {
+      const unit = "mm";
+      const depth = query.depth ? query.depth + unit : "";
+      const width = query.width ? query.width + unit : "";
+      const height = query.height ? query.height + unit : "";
+      return `${query.type}_${width}X${height}X${depth}_(Generated_using_AIO_Tech_PDM).svg`;
+    }
+    function createDownloadButton(filename: string, url: string) {
+      const icon = document.createElement("i");
+      icon.className = "download icon";
+
+      const link = document.createElement("a");
+      link.className = "download link";
+      link.textContent = "Download";
+      link.prepend(icon);
+      link.href = url;
+      link.download = filename;
+
+      return link;
+    }
     if (!panel) return;
     panel.replaceChildren();
     const holder = document.createElement("div");
-    holder.className = "dieline-preview";
+    holder.className = "dieline";
     const trimmed = String(image ?? "").trim();
     const img = document.createElement("img");
     img.alt = "Dieline preview";
-    img.src = trimmed.startsWith("<")
+    const src = trimmed.startsWith("<")
       ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(trimmed)}`
       : trimmed.replace(/,\s+/, ",");
-    holder.append(img);
+    img.src = src;
+    holder.append(img, createDownloadButton(composeFilename(query), src));
     panel.append(holder);
     panel.dataset.loaded = "true";
   }

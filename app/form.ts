@@ -76,10 +76,10 @@ export const formFields: iField[] = [
       { when: (_value: any, values: Record<string, any>) => values.category === category },
     );
   }),
-  field({ type: "number", id: "width", label: "Width" }, { required: true, min: 1 }),
-  field({ type: "number", id: "height", label: "Height" }, { required: true, min: 1 }),
-  field({ type: "number", id: "length", label: "Length (depth)" }, { min: 1 }, hasDefault("depth")),
-  field({ type: "number", id: "thickness", label: "Thickness" }, { min: 0, step: 0.1 }, hasDefault("thickness")),
+  field({ type: "number", id: "width", label: "Width (mm)" }, { required: true, min: 1 }),
+  field({ type: "number", id: "height", label: "Height (mm)" }, { required: true, min: 1 }),
+  field({ type: "number", id: "depth", label: "Depth (mm)" }, { min: 1 }, hasDefault("depth")),
+  field({ type: "number", id: "thickness", label: "Thickness (mm)" }, { min: 0, step: 0.1 }, hasDefault("thickness")),
   field({ type: "number", id: "radius", label: "Corner radius" }, { min: 0, step: 0.1 }, hasDefault("radius")),
   field(
     {

@@ -24,9 +24,9 @@ export const pages: Record<string, any> = {
           },
           onCreated: (el: HTMLElement) => el.addEventListener("click", navScroll("#home")),
         },
-        // ".navigations": {
-        //   "a.item#faq-link": { attrs: { href: "#faq" }, content: "Tanya Jawab", onCreated: (el: HTMLElement) => el.addEventListener("click", navScroll("#faq")) },
-        // }
+        ".navigations": {
+          "a.item#title": { attrs: { href: "#title" }, content: "Parametric Dieline Maker", onCreated: (el: HTMLElement) => el.addEventListener("click", navScroll("#home")) },
+        }
       }
     },
     "main.page": {
@@ -61,28 +61,35 @@ export const pages: Record<string, any> = {
               }
             ]
           },
+
           "config": {
             "menuPosition": "top",
             "appearance": "folder",
             "useFooter": true
-          }
+          },
         },
         "aside": {
-          "builder": "form",
-          isRoot: true,
-          "content": formFields,
-          "config": {
-            "id": "parametric-dieline",
-            "buttonText": "Calculate",
-            "cascading": true,
-            "excludeEmpty": true,
-            "resetOnComplete": false
+          content: {
+            "div": {
+              "builder": "form",
+              isRoot: true,
+              "content": formFields,
+              "config": {
+                "id": "parametric-dieline",
+                "buttonText": "Calculate",
+                "cascading": true,
+                "excludeEmpty": true,
+                "resetOnComplete": false
+              }
+            },
           }
-        },
-      }
+        }
+      },
+
     },
     "footer#copyright": {
       content: `AIO Technology &copy; ${new Date().getFullYear()}`
     },
   }
 };
+
