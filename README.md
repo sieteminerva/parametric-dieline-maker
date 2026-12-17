@@ -1,171 +1,134 @@
-# parametric-dieline-maker
+# Parametric Dieline Maker
 
-Turn Google Sheets into a High-Performance No-Code Database & Headless REST API
-Built with ❤️ for Frontend Engineers, Agencies, and Rapid Prototypers
+A standalone web client for generating parametric packaging dielines — corrugated boxes, paper boxes, envelopes and paper bags — from a 21-model catalogue. Pick a category, a model and its dimensions, then request the dieline as SVG.
 
----
+> **Live client:** <https://sieteminerva.github.io/parametric-dieline-maker/>
 
-## ⚡ What is this?
-
-Google Sheets CMS is a lightweight, zero-cost, and completely serverless Content Management System built entirely inside Google Workspace. It transforms an ordinary spreadsheet into a structured relational database and exposes it as a blazingly fast JSON API.
-If you are a frontend developer, you know the absolute madness of modern web development: framework fatigue, breaking changes, complex database configurations, and hours wasted setting up backend infrastructure just to build a simple application or MVP.
-This CMS was built out of that exact frustration. It embraces a beautifully simple philosophy: Everything is just a table. By using Google's multi-billion dollar cloud infrastructure as your database, you can stop fighting backend setup and focus entirely on your frontend user experience. Clients already know how to use Google Sheets, making it the ultimate, zero-training admin panel.
+This repository ships the **browser client only**. The Apps Script backend (dieline generator, REST gateway and job log, under `src/` in the private workspace) is intentionally not published here; the client reaches it through a deployed web app URL.
 
 ---
 
-## 🚀 How It Works Natively (Zero-Config Architecture)
-
-The system is organized into a clean, modern Inversion of Control (IoC) Service Container Engine. Every piece of data, layout, and operation is centrally managed through a strict separation of concerns, ensuring absolute performance efficiency.
+## How it works
 
 ```txt
-                  ┌──────────────────────────────────────────────┐
-                  │          SYSTEM CONFIG MANIFEST              │
-                  │   (Settings, Sheet Layouts, Menu Maps)       │
-                  └──────────────────────┬───────────────────────┘
-                                         ▼
-                  ┌──────────────────────────────────────────────┐
-                  │                 APPLOADER                    │
-                  │ (Single File Open, 0ms Live Instance Caching)│
-                  └──────────────────────┬───────────────────────┘
-                                         ▼
-                  ┌──────────────────────────────────────────────┐
-                  │               MODULELOADER                   │
-                  │ (Lazy Getters Dependency Injection Container)│
-                  └──────┬───────────────┼───────────────┬───────┘
-                         │               │               │
-                         ▼               ▼               ▼
-                  ┌──────────────┐┌──────────────┐┌──────────────┐
-                  │ DATA SERVICE ││ API GATEWAY  ││  UI BUILDER  │
-                  │ (Thread-Lock ││ (High-Speed  ││ (Vite Output │
-                  │ Mutations)   ││ GViz Engine) ││ Pre-Loading) │
-                  └──────────────┘└──────────────┘└──────────────┘
+pack.list.json ──► app/form.ts ──► cascade form ──┐
+  (catalogue)     (schema)        (category →     │
+                                   model → fields)│
+                                                  ▼
+                                       app/home.ts (controller)
+                                                  │  @aio-ui/http-service
+                                                  ▼
+                                   Apps Script gateway
+                                   ?action=generate&type=…&width=…
+                                                  │
+                     ┌────────────────────────────┼────────────────────────────┐
+                     ▼                            ▼                            ▼
+          Dieline tab (<img>)             Info tab (JSON)              3D View tab (geometry)
 ```
 
-- The Core Orchestrator (AppLoader): Handles your infrastructure setup. It opens the spreadsheet exactly once on boot, primes internal reference Map structures, and coordinates your storage components.
-- The Data Layers (Accessors): Your properties and metadata components implement strict "Lazy-Loading." They stay entirely idle until called, fetching records in a single network pass and holding them inside server memory to protect against repeated database calls.
-- The API Gateway (GvizRepository): Offloads complex data lookups, server-side sorting, and multi-field filtering completely onto Google’s back-end database layout. It streams raw data matrices at pure engine computing speeds.
-- The Client Telemetry Debugger: Includes a built-in two-stage logging monitor. It analyzes framework lifecycle operations in real time and bundles detailed diagnostics right into your API responses, projecting an interactive JSON inspection explorer directly into your browser console.
+1. **Catalogue** — `app/pack.list.json` lists every model with its category, default dimensions and flap types. `app/form.ts` turns it into the form schema.
+2. **Cascade** — choosing a category mounts that category's model list; choosing a model mounts only the fields the model actually defines (length, thickness, corner radius, flaps). The selected model's defaults prefill the dimension fields.
+3. **Request** — `app/home.ts` handles the form's `formSubmit` event and calls the gateway once through `ctx.http` (`@aio-ui/http-service`). Empty fields are omitted, so the server falls back to the same catalogue defaults.
+4. **Response** — the JSON envelope `{ success, message, data }` fills three tabs: the SVG dieline (as an `<img>` with a data URI `src`), model/config/material/cost info, and the raw geometry JSON.
+5. **Framework** — the UI is assembled with [AIO-UI](https://github.com/sieteminerva/AIO-UI) (`@aio-ui/core`, `form`, `input`, `tab`, `message`, `http-service`), bundled by Vite.
 
 ---
 
-## 🎨 Input Configuration (Vite + Semantic UI)
+## Features
 
-The CMS strips out heavy template frameworks in favor of a customized Vite Compiler Workflow. It bundles, minifies, and inlines entire modular JavaScript and CSS asset payloads into a single, highly condensed server-side HTML scaffold.
-When you open a sidebar or modal, the backend secure-packages your heavy layout definitions as an alphanumeric Base64 String Stream, pre-injecting it directly into the frame before rendering. This completely circumvents browser parsing vulnerabilities, avoids separate network handshakes, and serves beautiful Semantic UI input fields instantly with zero post-load loading spinners.
-
----
-
-## No backend hosting. No server maintenance. No database migrations. No coding required.
-
-Now that this foundational summary is beautifully drafted, what should we build next? Are you ready to map out your automated GasTap testing suite file configurations to ensure your repository structures are fully validated before deployment, or would you like to prepare the production ** Marketplace manifest files**?
+- 21 parametric models across four categories, driven directly by `app/pack.list.json`.
+- Cascading form with per-model defaults and flap selection.
+- Three-tab preview: **Dieline** (SVG image), **Info** (config, material, cost), **3D View** (raw geometry).
+- Responsive layout with a transparent loading mask and centered spinner.
+- Zero-config deployment: GitHub Actions builds `dist/public` and publishes it to GitHub Pages.
 
 ---
 
-## ⚡ Ready to give it a try?
+## Project layout
 
-Google Sheets CMS transforms an ordinary spreadsheet into a structured database with a blazingly fast JSON REST API — **zero hosting, zero servers, zero cost**. Everything runs inside Google Workspace.
-
-> 📚 **Full documentation:** [wiki/HOME.MD](./wiki/HOME.MD)
-
----
-
-## ✨ Key Features
-
-| Feature               | Description                                                                    |
-| --------------------- | ------------------------------------------------------------------------------ |
-| ⚡ **Ultra-Fast**     | Hybrid memory cache + Google Document Cache — sidebar forms open in ~5ms       |
-| 📋 **Dynamic Forms**  | Auto-generates Semantic UI data entry forms from your sheet headers            |
-| 🌐 **Auto-Translate** | Clones sheets, isolates translatable columns, batch-translates to any language |
-| 📁 **File Uploads**   | Drag-and-drop uploads → Google Drive → direct access URLs stored in sheet      |
-| 📡 **REST API**       | Full CRUD with pagination, filtering, sorting, and atomic thread-safe locks    |
-| 🛠 **Dynamic Menus**  | Data-driven toolbar that shows/hides menu items based on sheet state           |
+| Path                             | Role                                                                 |
+| -------------------------------- | -------------------------------------------------------------------- |
+| `app/main.ts`                    | Entry: registers modules (`HttpService`, renderer, storage) and page |
+| `app/pages.ts`                   | Home page tree (tab preview + form)                                   |
+| `app/form.ts`                    | Form schema built from `pack.list.json` with cascade conditions       |
+| `app/home.ts`                    | Page controller: submit → HTTP generate → paint the preview tabs      |
+| `app/registry.ts`, `app/assets.ts` | Component registry and lazy module/CSS (`?inline`) loaders         |
+| `app/pack.list.json`             | Model catalogue (categories, defaults, flaps)                         |
+| `public/`                        | Static assets (favicon, service worker, sample CSVs)                  |
+| `.github/workflows/deploy-pages.yml` | Build and deploy the client to GitHub Pages                       |
+| `vite.config.ts`                 | Vite config: client build to `dist/public` with relative `base`       |
 
 ---
 
-## 🚀 Quick Start
+## Development
 
-### 1. Copy the Template
-
-> 👉 [**Click here to copy the template**](https://docs.google.com/spreadsheets/d/FILE_ID/copy)
-
-### 2. Run Setup
-
-Open **📂 Google Sheets CMS → ⚠️ SETUP REQUIRED → Click to Configure**
-
-### 3. Start Using
-
-- **📑 Forms → 📝 Input Data** — submit your first record
-- **📑 Forms → 🛠️ Input Configuration** — customize form fields
-- **⚙️ Settings** — configure API key, translation, upload limits
-
-> 📖 See [Getting Started](./wiki/GETTING_STARTED.MD) for detailed steps.
-
----
-
-## 📡 REST API (Quick Example)
+Requirements: Node.js 20+.
 
 ```bash
-# GET — Read data
-curl "https://script.google.com/macros/s/{deploymentId}/exec?sheet=Posts"
-
-# POST — Create record
-curl -X POST ".../exec?sheet=Posts" \
-  -H "Content-Type: application/json" \
-  -d '{"action":"create","data":{"Title":"Hello"}}'
+npm install
 ```
 
-> 📖 Full API docs: [REST API Reference](./wiki/REST_API.MD) | [Cheat Sheet](./wiki/CHEATSHEET.MD)
+Create a `.env` file pointing at the deployed Apps Script gateway:
 
----
-
-## 📚 Documentation
-
-| Section                                              | Description                                           |
-| ---------------------------------------------------- | ----------------------------------------------------- |
-| [Getting Started](./wiki/GETTING_STARTED.MD)         | Copy template, run setup, first form & API call       |
-| [Server Architecture](./wiki/SERVER.MD)              | IoC container, services, accessors, builders          |
-| [Client Architecture](./wiki/CLIENT.MD)              | MVC controllers, ViewFactory, builders                |
-| [Build System](./wiki/BUILD.MD)                      | Vite + apps-script.build.plugin.js pipeline           |
-| [REST API](./wiki/REST_API.md)                       | Full API reference: GET/POST, params, error codes     |
-| [Translation (i18n)](./wiki/TRANSLATION.MD)          | Auto-translate, language sheets, translatable columns |
-| [File Upload](./wiki/FILE_UPLOAD.MD)                 | Drive integration, limits, widget                     |
-| [Input Configuration](./wiki/INPUT_CONFIGURATION.MD) | JSON schema for customizing form inputs               |
-| [Settings Reference](./wiki/SETTINGS_REFERENCE.MD)   | Every setting explained                               |
-| [Deployment](./wiki/DEPLOYMENT.MD)                   | Clasp push, web app deploy, OAuth scopes              |
-| [Troubleshooting](./wiki/TROUBLESHOOTING.MD)         | Common issues and fixes                               |
-
----
-
-## 🏗️ Architecture (Overview)
-
-```
-CORE (Code.js)
- ├── AppLoader          ← Spreadsheet cache, settings, properties
- └── ModuleLoader (IoC) ← Lazy-loads all services
-      ├── TelemetryService    ← Profiling & client logs
-      ├── GUIService          ← Sidebars, modals, menus
-      ├── APIService          ← REST API gateway (GViz-powered)
-      ├── DataService         ← Sheet CRUD, upserts, metadata
-      ├── DiscoveryService    ← Read-only introspection
-      ├── TranslationService  ← Google Translate integration
-      ├── UploadService       ← Drive file upload
-      └── SetupService        ← One-time deployment
+```dotenv
+VITE_DEPLOYMENT_URL=https://script.google.com/macros/s/<deployment-id>/exec
 ```
 
-> 📖 Full architecture: [Server Architecture](./wiki/SERVER.MD) | [Client Architecture](./wiki/CLIENT.MD)
+Then run the dev server and quality gates:
+
+```bash
+npm run dev            # Vite dev server
+npm run typecheck:app  # typecheck assert for app/
+npm run build:client   # production client → dist/public
+```
+
+> `npm run build` (GAS mode) and the `src/` server sources belong to the private
+> workspace and are not part of this repository.
 
 ---
 
-## 🚀 Deployment
+## Deployment
 
-1. `npm run build` — compile client → server artifacts
-2. `clasp push` — upload to Apps Script
-3. **Deploy → New deployment → Web App** — get your API URL
+Pushes to `main` trigger `.github/workflows/deploy-pages.yml`:
 
-> 📖 Full guide: [Deployment](./wiki/DEPLOYMENT.MD)
+1. `npm ci`
+2. `npm run build:client` with `VITE_DEPLOYMENT_URL`
+3. Upload `dist/public` and deploy to GitHub Pages
+
+The workflow reads the repository variable `VITE_DEPLOYMENT_URL` when set; otherwise it
+falls back to the current public gateway URL. The client build uses a relative `base`
+(`./`), so the same output also works from any sub-path.
+
+To enable Pages on a fresh fork: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
 ---
 
-<div align="center">
-  <b>No backend. No hosting. No coding required.</b>
-</div>
+## Gateway contract
+
+The client calls the Apps Script web app with `GET`:
+
+| Purpose   | Request                                                               |
+| --------- | --------------------------------------------------------------------- |
+| Generate  | `?action=generate&type=CB01&width=100&height=60&thickness=2&corner=5` |
+| Overrides | `depth`, `flapModel=TYPE_1,TYPE_2`, `raw=1` (includes geometry)       |
+
+Response envelope:
+
+```json
+{
+  "statusCode": 200,
+  "success": true,
+  "message": "Dieline generated successfully.",
+  "data": {
+    "model": "CB01",
+    "category": "Corrugated Box",
+    "config": { "width": 100, "height": 60, "depth": 100, "thickness": 2, "radius": 5 },
+    "info": { "dimmension": { "width": 663, "height": 377 }, "material": 2150, "cost": 53750 },
+    "image": "data:image/svg+xml;charset=utf-8,%3Csvg…",
+    "geometry": { "models": { "…": {} } }
+  }
+}
+```
+
+`@aio-ui/http-service` resolves the whole envelope when `success` is `true`, and throws
+with the server's `message` otherwise.
