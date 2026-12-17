@@ -1,36 +1,72 @@
 /* Starter layout — the framework tokens come from ./theme.css. */
 html {
   /* Same page surface as body, so a tall page never exposes a white strip below it. */
-  background: var(--app-page-background);
 }
 
 body {
   box-sizing: border-box;
   /* `height: 100vh` froze the surface at one screen: content taller than the viewport
      overflowed body and the area below it painted the browser's default white. */
-  min-height: 100vh;
   margin: 0;
   font-family:
     system-ui,
     -apple-system,
     "Segoe UI",
     sans-serif;
-  background: var(--app-page-background);
   color: var(--app-text-color);
 }
 
 #app {
-  display: grid;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
+  background: var(--app-page-background);
 }
-
+nav {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  height: 40px;
+  padding: 5px;
+  background-color: var(--app-primary-color);
+  a.brand {
+    height: 100%;
+    width: auto;
+    img {
+      height: 100%;
+      aspect-ratio: 1/1;
+    }
+  }
+  .navigations {
+    display: flex;
+    flex-direction: row;
+    align-items: end;
+    flex-grow: 1;
+    & > a {
+      align-self: end;
+      color: var(--app-text-on-primary);
+    }
+  }
+}
+footer {
+  background-color: var(--app-primary-color);
+  color: var(--app-text-on-primary);
+  width: 100%;
+  text-align: center;
+  font-size: smaller;
+  height: max-content;
+}
 main.page {
   box-sizing: border-box;
   padding: 2rem 0.5rem;
-  display: flex; /* Ganti dari grid ke flex */
+  display: flex;
+  flex-grow: 1;
   width: 100%;
-  min-height: 100vh;
-  gap: 1rem; /* Opsional */
+  height: 100%;
+  gap: 1rem;
   & #preview.tab {
     flex: 1;
     min-width: 0;
@@ -78,6 +114,10 @@ main.page {
     width: 250px;
     padding: 0.5em;
     box-sizing: border-box;
+    &:is(.form:not(i.form), form.form:not(i.form)) button.submit {
+      align-self: center;
+      margin-top: 1em;
+    }
   }
 }
 
@@ -109,10 +149,5 @@ main.page {
     transform: translate(-50%, -50%);
     z-index: 2;
     visibility: visible;
-  }
-
-  &:is(.form:not(i.form), form.form:not(i.form)) button.submit {
-    align-self: center;
-    margin-top: 1em;
   }
 }

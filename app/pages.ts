@@ -4,9 +4,31 @@
  * A node with `builder` + `isRoot` is that component; its `content` is the payload.
  */
 import { formFields } from "./form";
-
+function navScroll(selector: string): (e: Event) => void {
+  return (e) => {
+    e.preventDefault();
+    document.querySelector(selector)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (location.hash !== selector) history.replaceState(null, "", selector);
+  };
+}
 export const pages: Record<string, any> = {
   "home": {
+    "nav": {
+      content: {
+        "a.brand": {
+          attrs: { href: "#home" },
+          content: {
+            "img.logo": {
+              attrs: { src: "favicon.svg" },
+            }
+          },
+          onCreated: (el: HTMLElement) => el.addEventListener("click", navScroll("#home")),
+        },
+        // ".navigations": {
+        //   "a.item#faq-link": { attrs: { href: "#faq" }, content: "Tanya Jawab", onCreated: (el: HTMLElement) => el.addEventListener("click", navScroll("#faq")) },
+        // }
+      }
+    },
     "main.page": {
       "content": {
         "div#preview": {
@@ -45,7 +67,7 @@ export const pages: Record<string, any> = {
             "useFooter": true
           }
         },
-        "div": {
+        "aside": {
           "builder": "form",
           isRoot: true,
           "content": formFields,
@@ -56,8 +78,11 @@ export const pages: Record<string, any> = {
             "excludeEmpty": true,
             "resetOnComplete": false
           }
-        }
+        },
       }
-    }
+    },
+    "footer#copyright": {
+      content: `AIO Technology &copy; ${new Date().getFullYear()}`
+    },
   }
 };
