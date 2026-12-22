@@ -175,11 +175,13 @@ export class HomeController {
     const holder = document.createElement("div");
     holder.className = "dieline";
     const trimmed = String(image ?? "").trim();
+    if (!/^data:image\/(png|jpe?g|webp);base64,/i.test(trimmed)) {
+      this.#paintText(panel, `Generation returned an unsupported image format: ${trimmed.slice(0, 80)}`);
+      return;
+    }
     const img = document.createElement("img");
     img.alt = "Dieline preview";
-    const src = trimmed.startsWith("<")
-      ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(trimmed)}`
-      : trimmed.replace(/,\s+/, ",");
+    const src = trimmed.replace(/,\\s+/, ",");
     img.src = src;
     holder.append(img, createDownloadButton(composeFilename(query, src), src));
     panel.append(holder);

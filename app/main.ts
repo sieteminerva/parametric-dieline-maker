@@ -27,7 +27,7 @@ const app = new AioApp({
   .registerModule(AppStorage, { driver: globalThis.localStorage })
   .registerModule(EventEmitter)
   .registerModule(HttpService, {
-    url: import.meta.env.VITE_DEPLOYMENT_URL ?? "",
+    url: import.meta.env.VITE_DEPLOYMENT_URL || "https://script.google.com/macros/s/AKfycbyCIWG51cusZqOIColNgDEzgzNF8CxdIr_RiKxypRGH6uwPZnZIUrsvqfzpGJ9feFRY/exec",
     timeout: 30000,
   })
   .registerPage("home", HomeController);
