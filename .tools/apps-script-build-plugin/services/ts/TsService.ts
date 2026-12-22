@@ -326,7 +326,10 @@ export class TsService {
 
     const replacing = new Set(outputs.keys());
     const existingFiles = FileSystem.exists(serverOutputRoot)
-      ? FileSystem.listRecursive(serverOutputRoot, (path) => /\.js$/i.test(path))
+      ? FileSystem.listRecursive(serverOutputRoot, (path) => {
+        const relativePath = relative(serverOutputRoot, path).replace(/\\/g, "/");
+        return /\.js$/i.test(path) && !relativePath.startsWith("public/");
+      })
       : [];
     for (const existingFile of existingFiles) {
       const normalized = resolve(existingFile);

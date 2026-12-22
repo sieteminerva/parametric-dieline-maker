@@ -3,7 +3,7 @@
  *
  * Owns the single data door of the page: the form's `formSubmit` event becomes one
  * `ctx.http.get` call to the Apps Script gateway (`VITE_DEPLOYMENT_URL`), and the
- * response envelope fills the three preview panels — SVG, info, raw geometry.
+ * response envelope fills the three preview panels — image, info, raw geometry.
  *
  * The catalogue is read from `pack.list.json` so picking a model can prefill the
  * model's own defaults; the server still merges the same defaults when a field is
@@ -138,17 +138,24 @@ export class HomeController {
   }
 
   /**
-   * The generator returns its SVG as a `data:image/svg+xml;charset=utf-8, <encoded>` URI.
-   * Paint it as an `<img>`: sizing and object-fit stay pure CSS, and the markup is never
-   * parsed into the page. A raw `<svg>` string is wrapped into the same data URI shape.
+   * Paint the server's data URI as an `<img>`. Legacy raw SVG is wrapped as a data URI.
    */
   #paintDieline(panel: HTMLElement | undefined, query: Record<string, any>, image: string): void {
-    function composeFilename(query: Record<string, any>) {
+    function composeFilename(query: Record<string, any>, image: string) {
       const unit = "mm";
       const depth = query.depth ? query.depth + unit : "";
       const width = query.width ? query.width + unit : "";
       const height = query.height ? query.height + unit : "";
-      return `${query.type}_${width}X${height}X${depth}_(Generated_using_AIO_Tech_PDM).svg`;
+      const mime = /^data:(image\/[^;,]+)/i.exec(image)?.[1].toLowerCase();
+      const extension = mime
+        ? ({
+          "image/png": "png",
+          "image/jpeg": "jpg",
+          "image/webp": "webp",
+          "image/svg+xml": "svg",
+        } as Record<string, string>)[mime] || "img"
+        : "svg";
+      return `${query.type}_${width}X${height}X${depth}_(Generated_using_AIO_Tech_PDM).${extension}`;
     }
     function createDownloadButton(filename: string, url: string) {
       const icon = document.createElement("i");
@@ -174,7 +181,7 @@ export class HomeController {
       ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(trimmed)}`
       : trimmed.replace(/,\s+/, ",");
     img.src = src;
-    holder.append(img, createDownloadButton(composeFilename(query), src));
+    holder.append(img, createDownloadButton(composeFilename(query, src), src));
     panel.append(holder);
     panel.dataset.loaded = "true";
   }

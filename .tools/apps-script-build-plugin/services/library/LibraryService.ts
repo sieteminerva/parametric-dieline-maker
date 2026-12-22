@@ -106,7 +106,10 @@ export class LibraryService {
     // Server scripts already in the clasp root own their names first.
     const libraryDir = resolve(this.outputRoot, this.dist);
     if (FileSystem.exists(this.outputRoot)) {
-      const scripts = FileSystem.listRecursive(this.outputRoot, (path) => /\.(js|gs)$/i.test(path));
+      const scripts = FileSystem.listRecursive(this.outputRoot, (path) => {
+        const relativePath = relative(this.outputRoot, path).replace(/\\/g, "/");
+        return /\.(js|gs)$/i.test(path) && !relativePath.startsWith("public/");
+      });
       for (const file of scripts) {
         if (resolve(file).startsWith(libraryDir) || this.previous.has(resolve(file))) continue;
         for (const name of installedNames(FileSystem.read(file), file)) claim(name, file);
