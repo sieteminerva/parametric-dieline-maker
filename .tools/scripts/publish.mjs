@@ -121,7 +121,10 @@ function syncTree() {
 
   // 4. Public `.gitignore` = local ignores + private paths.
   const baseIgnore = existsSync(join(ROOT, ".gitignore")) ? readFileSync(join(ROOT, ".gitignore"), "utf8") : "";
-  writeFileSync(join(WORKTREE, ".gitignore"), baseIgnore.includes("Not published: server source") ? baseIgnore : baseIgnore + PRIVATE_IGNORES);
+  writeFileSync(
+    join(WORKTREE, ".gitignore"),
+    baseIgnore.includes("Not published: server source") ? baseIgnore : baseIgnore + PRIVATE_IGNORES,
+  );
 
   git(WORKTREE, "add", "-A");
   const changes = git(WORKTREE, "status", "--porcelain");
