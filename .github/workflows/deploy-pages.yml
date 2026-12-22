@@ -28,7 +28,7 @@ jobs:
         env:
           # Set the repository variable to override; the fallback keeps the deployed
           # client pointing at the current Apps Script web app.
-          VITE_DEPLOYMENT_URL: "https://script.google.com/macros/s/AKfycbypzBBjm2uL8oIbIiFVJU-8L3YCnO_l8wi0If3NJZxMHMHL22y0i2Fy9nTp3-xCFTPNZQ/exec"
+          VITE_DEPLOYMENT_URL: "https://script.google.com/macros/s/AKfycbzret0EfXwmU4Ey3BE7jcpe2C-OjWcOYiFb2m7mHGxNI5b5-36jGeTdrPoHkGqyXL9MlQ/exec"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/public
